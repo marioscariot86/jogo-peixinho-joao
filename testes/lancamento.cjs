@@ -1,0 +1,25 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
+try{
+const p=await b.newPage({viewport:{width:390,height:740},isMobile:true,hasTouch:true})
+p.setDefaultTimeout(9000)
+p.on('pageerror',e=>{throw e})
+const c=await p.context().newCDPSession(p)
+const touch=(type,x=0,y=0)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
+for(const water of ['river','sea'])for(const mode of ['drag','hold','short']){
+await p.goto('http://localhost:3000')
+await p.tap('#'+water)
+const r=await p.locator('#action').boundingBox()
+const x=r.x+r.width/2,y=r.y+r.height/2
+await touch('touchStart',x,y)
+if(mode==='hold')await p.waitForTimeout(1600)
+if(mode==='drag')await touch('touchMove',x,y-155)
+await touch('touchMove',x,y-30)
+await touch('touchEnd')
+await p.waitForSelector('.wait')
+await p.waitForTimeout(380)
+const res=await p.evaluate(()=>{const box=$('ripples').getBoundingClientRect();return [power,(box.top+box.height/2)/innerHeight,$('distance').innerText]})
+console.log(water,mode,res)
+assert.ok(mode==='short'?res[1]>.55:res[0]===1&&res[1]<(water==='sea'?.42:.36))
+}
+}finally{await b.close()}})()

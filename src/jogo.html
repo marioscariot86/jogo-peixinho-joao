@@ -1,0 +1,361 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Jogo Peixinho João</title>
+<style>
+@font-face{font-family:Baloo;src:url(__PACK_font__)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#62dafa;color:#113961;font:800 19px/1.1 Baloo,sans-serif;user-select:none}
+main{width:100%;height:100dvh;position:relative;overflow:hidden;--ink:#113961;--rod:#ff5937;--reel:#ffc02c}
+svg{display:block;overflow:visible;pointer-events:none}
+.scene{position:absolute;width:100%;height:100%;inset:0}
+#gear{position:absolute;height:min(100%,92vw);width:min(151vh,110vw);left:50%;transform:translateX(-50%);bottom:8%}
+button,.box,dialog{font:inherit;color:inherit;background:#fffdf1;border:3px solid var(--ink);border-radius:24px;box-shadow:0 5px var(--ink),inset 0 -5px #eadfca;display:flex;align-items:center;justify-content:center}
+button{cursor:pointer;gap:8px;padding:7px 16px;touch-action:manipulation;transition:transform .15s}
+button:enabled:hover{transform:translateY(-3px)}button:enabled:active{transform:translateY(3px)}button:disabled{cursor:default}button:focus-visible{outline:4px solid #ff8a21}
+header,footer{position:absolute;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between}
+header{top:3%}footer{bottom:5%}
+
+nav,#action{position:absolute;left:50%;translate:-50% 0}
+nav{padding:5px 6px 8px;border-radius:40px!important}
+nav button{border:0;box-shadow:none;background:none;font-size:24px;border-radius:32px;min-width:115px;padding:6px 14px}
+nav button[aria-pressed=true]{background:#16baff;color:white;box-shadow:inset 0 -4px #0085d8,0 0 0 2px #113961;text-shadow:0 2px #0870ab}
+.tools,.items{display:flex;gap:14px}
+.tools button{height:56px;border-radius:40px;font-size:21px}
+#sound,.close{width:56px;padding:10px}
+.items{gap:10px}
+.items button{flex-direction:column;width:clamp(84px,7.4vw,112px);gap:0;padding:4px 2px 9px;border-radius:21px;font-size:18px}
+.items svg{width:68%;height:59px}
+.gold{background:linear-gradient(#ffec68,#ffbe16);box-shadow:0 6px var(--ink),inset 0 5px #fff7a3,inset 0 -7px #ff9416;border-radius:50px;font-size:28px;padding:13px 28px}
+#action{font-size:clamp(32px,3.1vw,52px);min-width:clamp(260px,23vw,360px);height:clamp(82px,7vw,105px);border:4px solid}
+#action svg{width:1.14em}
+
+
+
+
+
+
+
+dialog{display:none;position:absolute;margin:auto;padding:24px;width:min(460px,94vw);max-height:90dvh;text-align:center;border:4px solid;overflow:auto}
+dialog[open]{display:block;animation:pop .24s ease-out}
+dialog::backdrop{background:#06295377}
+h2{font-size:31px;margin:8px 20px 20px}
+.close{position:absolute;right:14px;top:14px;height:41px;width:41px;font-size:28px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid button,.card{padding:10px 0;flex-direction:column;font-size:16px;border-radius:18px}
+.grid svg{width:85%;margin:auto}
+.grid button[aria-pressed=true]{background:#ffea77}
+.card{background:#daeff2;display:grid;place-items:center}
+.card span{font-size:14px}
+.unknown svg{filter:brightness(0);opacity:.19}
+.swatch{width:53px;height:53px;border-radius:50%;border:3px solid;box-shadow:inset 0 6px #fff6,inset 0 -6px #0002}
+.prize svg{width:100%}.prize{width:75%;margin:10px auto;animation:bob 2s infinite ease-in-out}
+dialog .gold{margin:15px auto 5px;font-size:22px}
+@keyframes pop{from{transform:scale(.6)}}
+@keyframes bob{50%{transform:translateY(6px)}}
+@keyframes flash{50%{opacity:.18}}
+@keyframes swim{50%{transform:translate(75px,-12px)}}
+#float,.ripple{animation:bob 2.6s infinite ease-in-out}
+.wait #float{animation-duration:1s}.pull #float{animation-duration:.28s}
+@keyframes glow{50%{filter:brightness(1.16) drop-shadow(0 0 14px white)}}.pull #action{animation:glow .85s infinite}
+@media(max-width:900px){
+header{top:2%}.tools{gap:7px}.tools button{font-size:17px;height:47px;padding:6px 10px}#sound{width:47px}
+nav button{min-width:86px;font-size:20px;padding:4px 9px}
+.items{gap:5px}.items button{width:69px;font-size:15px}.items svg{height:44px}
+
+#action{min-width:200px;font-size:29px;height:70px;padding:6px 15px}
+}
+@media(max-width:710px),(max-aspect-ratio:4/5){
+nav{top:calc(100% + 12px)}
+#gear{height:72%;width:156%;left:51%;bottom:13%}
+#action{bottom:calc(100% + 17px);min-width:224px}
+footer{bottom:4%}.items button{width:min(15.8vw,78px);border-radius:16px;font-size:clamp(12px,3.4vw,16px)}.items svg{height:40px}
+
+.tools button{font-size:16px;padding:5px 7px;gap:4px}.tools svg{width:25px}
+}
+@media(max-height:520px) and (orientation:landscape){
+nav{top:0}#action{bottom:0;min-width:155px;font-size:24px;height:60px}#gear{height:100%;width:125vh;bottom:10%}
+footer{bottom:4%}.items button{width:55px;font-size:12px}.items svg{height:32px}
+.tools button{font-size:0;gap:0}nav button{min-width:72px;font-size:16px}
+}
+#action.reeling{font-size:clamp(23px,2.2vw,34px);padding:5px 13px;gap:10px}
+#action.reeling svg{width:1.85em}
+#action small{display:block;font-size:.62em}
+.choices{display:grid;gap:12px;margin:0 auto 10px}
+.choices button{justify-content:start;text-align:left;padding:8px 12px 11px;gap:14px}
+.choices b{font-size:22px}
+.choices svg{width:54px;flex:none}
+.choices small{display:block;font-size:16px;color:#345e75}
+.choices [aria-pressed=true]{background:#ffeb8c}
+#landing{position:absolute;inset:0;overflow:hidden;display:none;text-align:center;background:#074b7714}
+.landed #landing{display:block}
+.landed :is(header,footer,#gear){visibility:hidden}
+#pier{position:absolute;left:0;width:100%;height:66%;bottom:0;animation:rise .44s ease-out}
+@keyframes rise{from{transform:translateY(100%)}}
+#report{position:absolute;left:50%;top:5%;translate:-50% 0;min-width:min(340px,90vw);padding:clamp(10px,2vh,23px) 20px;flex-direction:column;animation:pop .3s .5s backwards}
+#report strong{font-size:clamp(29px,5vh,49px);white-space:nowrap}
+#report span{color:#06778a;font-size:clamp(16px,2.6vh,24px)}
+#again{position:absolute;bottom:6%;left:50%;translate:-50% 0;font-size:clamp(21px,4vh,32px);animation:pop .2s .65s backwards}
+.boot{position:absolute;bottom:-1%;left:calc(50% - min(43vw,57vh));width:min(26vw,24vh);transform:rotate(-10deg);animation:rise .5s both}
+.boot.right{left:auto;right:calc(50% - min(43vw,57vh));transform:scaleX(-1) rotate(-10deg)}
+#trophy,#shade{position:absolute;top:54%;left:50%;translate:-50% -50%;width:min(76vw,53vh)}
+#trophy svg{width:100%;animation:flop 2.1s .58s infinite;transform-origin:50% 84%}
+#shade{height:5%;top:65%;border-radius:100%;background:#762d1d63;animation:pop .2s .46s backwards}
+@keyframes flop{
+ 0%,45%,100%{transform:rotate(-2deg)}
+ 13%{transform:translateY(-3%) rotate(2deg)}
+ 23%{transform:rotate(-1deg)}
+ 72%{transform:translateY(-1.5%) rotate(.6deg)}
+}
+.living{transform-box:fill-box;transform-origin:80% 52%;animation:flexFish 2.1s ease-in-out infinite;}
+@keyframes flexFish{0%,30%,54%,100%{transform:perspective(170px) rotateY(0)}12%{transform:perspective(170px) rotateY(8deg) skewY(2deg)}69%{transform:perspective(170px) rotateY(-6deg) skewY(-1deg)}}
+@media(prefers-reduced-motion:reduce){.living{animation:none}}
+@media(prefers-reduced-motion:reduce){#trophy svg{animation-duration:3s}.pull #action{animation:none}}
+
+#action{touch-action:none;-webkit-touch-callout:none;font-size:clamp(24px,2.4vw,36px);padding:5px 12px}
+#gear{transform-origin:81% 86%}
+#meter{height:14px;width:150px;max-width:31vw;background:#fff;border:2px solid;border-radius:16px;overflow:hidden;margin:auto}
+#meter i{display:block;height:100%;background:#14ce7f}
+#distance{white-space:nowrap;display:none;position:absolute;top:22%;left:50%;translate:-50% 0;padding:9px 19px}
+.wait #distance,.pull #distance{display:flex}
+@media(max-height:520px){#action{font-size:20px}#distance{top:19%;font-size:16px;padding:5px 12px}}
+@media(max-width:710px) and (orientation:portrait){#distance{top:22%;font-size:16px;padding:4px 10px}}
+#landing{background:none}
+#world{display:block}
+#trophy svg{max-height:39vh;filter:drop-shadow(0 10px 5px #25140770) saturate(1.12) contrast(1.04) brightness(1.08)}
+#shade{display:none}
+#onHook{filter:drop-shadow(0 3px 3px #0005)}
+#report strong{font-size:clamp(23px,4.6vh,44px);white-space:normal}
+#report{width:max-content;max-width:93vw}
+#again{bottom:5%}
+#gear{filter:drop-shadow(0 2px 1px #001e3b30)}
+dialog:has(.cards){width:min(730px,95vw)}
+.tabs{display:flex;gap:8px;justify-content:center}
+.tabs button{font-size:18px;padding:7px 14px}
+.tabs button[aria-pressed=true]{background:#ffdb48}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,40%),1fr));gap:12px;margin-bottom:10px}
+.entry{display:flex;flex-direction:column;justify-content:flex-start;padding:0 0 10px;overflow:hidden;border-radius:17px;background:#eefbff;gap:3px;font-size:17px}
+.entry img{width:100%;aspect-ratio:1.54;object-fit:cover;margin-bottom:4px}
+.entry small{color:#126452}
+.full{max-height:45vh;max-width:100%;border-radius:16px}
+.credits{font:15px/1.4 sans-serif;overflow-wrap:anywhere}
+#back{margin:16px auto 9px}
+.choices small{font-size:15px;line-height:1.25}
+@media(max-width:480px){dialog{padding:16px 11px 22px}.tabs button{padding:7px 10px}.entry{font-size:15px}h2{font-size:24px;margin:8px 36px 18px}.choices button{gap:8px}.choices small{font-size:14px}#again{bottom:15%}#trophy{top:51%}}
+#kit{width:clamp(130px,12vw,165px)}
+#kit div{display:flex;align-items:center;justify-content:center;width:100%}
+#kit svg{width:39%}
+#kit svg:last-child{width:28%}
+#thread,#line path:last-child{stroke:var(--line);stroke-width:2px}
+#line path:first-child{stroke-width:3px}
+.sizes,.palette{display:flex;justify-content:center;gap:8px}
+.sizes button{flex:1;flex-direction:column;font-size:18px;padding:10px 3px 13px;gap:2px;border-radius:17px}
+.sizes [aria-pressed=true]{background:#ffdc59}
+.sizes small{font-size:14px}
+.palette button{width:42px;height:42px;border-radius:100%;padding:0;box-shadow:inset 0 -5px #001e3522;font-size:25px;color:#fff;text-shadow:1px 1px 3px #123}
+.palette [aria-pressed=true]{outline:3px solid #00a6d6;outline-offset:1px}
+.palette{margin-bottom:22px}
+h3{margin:24px 0 12px}
+#ready{margin-top:26px}
+dialog:has(#ready) .tabs button{font-size:17px;padding:8px 10px}
+@media(max-width:710px){#kit{width:31vw;max-width:140px}dialog:has(#ready) .tabs button{font-size:14px;padding:8px 6px}.palette{gap:4px}.palette button{width:10vw;height:auto;aspect-ratio:1;max-width:44px}}
+@media(max-height:520px) and (orientation:landscape){#kit{width:102px}}
+#preview{width:100%;height:auto;border:3px solid var(--ink);border-radius:18px;overflow:hidden;margin:0 auto 14px;background:radial-gradient(ellipse at 42% 5%,#fafefd 0%,transparent 74%),linear-gradient(155deg,#a9e5ff,#65cbed 65%,#2ca7d2)}
+#thread{stroke-width:4px}
+dialog:has(#preview){padding:14px 18px 19px;max-height:96dvh}
+dialog:has(#preview) h2{margin:4px 32px 12px}
+dialog:has(#preview) h3{margin:17px 0 8px;font-size:20px}
+dialog:has(#preview) #ready{margin:19px auto 4px;padding:10px 30px}
+dialog:has(#preview) .palette{margin-bottom:0}
+@media(max-width:480px){
+ dialog:has(#preview){padding:12px 10px 17px}
+ dialog:has(#preview) .tabs{gap:5px}
+ dialog:has(#preview) .tabs button{flex:1;font-size:clamp(13px,3.8vw,17px);padding:8px 4px}
+ dialog:has(#preview) .close{top:8px;right:9px}
+ dialog:has(#preview) .sizes button{font-size:16px}
+ dialog:has(#preview) .palette button{width:9.5vw}
+}
+@media(max-height:620px) and (min-width:680px){
+ dialog[open]:has(#preview){display:grid;width:min(900px,97vw);grid-template-columns:1fr 1fr;gap:0 20px;align-items:center}
+ dialog:has(#preview) h2{grid-column:1/-1}
+ #preview{grid-column:1;grid-row:2/8;margin:auto}
+ dialog:has(#preview) .tabs button{font-size:15px;padding:6px}
+ dialog:has(#preview) .palette button{width:min(4.4vw,40px);height:auto;aspect-ratio:1}
+ dialog:has(#preview) h3{margin:11px 0 6px;font-size:17px}
+ dialog:has(#preview) #ready{margin:12px auto 2px;padding:5px 22px}
+}
+@media(max-height:430px) and (min-width:680px){
+ dialog[open]:has(#preview){padding:8px 12px 12px}
+ dialog:has(#preview) h2{font-size:24px;margin:2px 0 9px}
+ dialog:has(#preview) p{font-size:16px;margin:12px 0 0}
+ dialog:has(#preview) .sizes button{font-size:16px;padding:4px 2px 9px}
+ dialog:has(#preview) .sizes svg{width:32px}
+ dialog:has(#preview) .close{top:6px;width:33px;height:33px}
+}
+#world{touch-action:none}
+#trail{display:none;filter:drop-shadow(0 2px 2px #045580)}
+.dragging #trail{display:block}
+.dragging #distance{display:flex;pointer-events:none}
+#replay{position:absolute;right:9px;top:50%;translate:0 -50%;width:41px;height:41px;padding:5px;border-radius:50%;background:#ffde55;box-shadow:0 3px var(--ink)}
+#report:has(#replay){padding-right:58px;padding-left:14px}
+#report:has(#replay) strong{font-size:clamp(22px,4.4vh,38px)}
+@media(max-width:480px){#report:has(#replay) strong{font-size:26px}#report:has(#replay) span{font-size:16px}}
+#hear{position:relative;border:none;background:none;box-shadow:none;display:block;margin:auto;padding:0;max-width:100%}
+#hear .full{display:block}
+#hear span{position:absolute;right:8px;bottom:8px;border-radius:50%;padding:6px;border:3px solid var(--ink);background:#ffe66d}
+#hear svg{width:26px}
+.entry img:is(.species10,.species53,.species62){object-fit:contain;background:#fff}
+.entry .species61,.full.species61{clip-path:inset(0 round 10px);object-fit:cover;object-position:55% 52%}
+.entry:has(.species61) img{scale:1.55;transform-origin:55% 50%;clip-path:inset(18% 16% 18% 19%)}
+#hear:has(.species61){overflow:hidden;border-radius:16px}
+#hear .species61{transform:scale(1.6);transform-origin:55% 52%}
+header{top:max(12px,env(safe-area-inset-top))}
+nav{position:static;translate:none}
+footer{bottom:max(3.6%,calc(14px + env(safe-area-inset-bottom)));pointer-events:none}
+footer button{pointer-events:auto}
+.items{flex-direction:column;gap:13px}
+.items button,#kit{width:118px;height:91px;font-size:16px}
+.items svg{height:54px}
+#kit svg:last-child{display:none}
+#kit svg{width:45%}
+#action{bottom:0}
+@media(max-width:710px){
+ nav{padding:4px 5px 7px}
+ nav button{min-width:0;font-size:clamp(16px,4.6vw,20px);gap:4px;padding:5px 8px}
+ nav svg{width:clamp(22px,6.4vw,30px)}
+ .tools{gap:6px}
+ .tools button{font-size:clamp(14px,4vw,17px);height:46px}
+ #sound{width:44px}
+ .items button,#kit{width:clamp(73px,21vw,96px);height:clamp(59px,9.6vh,73px);font-size:clamp(10px,3vw,14px);padding:2px 1px 7px}
+ .items svg{height:clamp(31px,5vh,42px)}
+ #action,#action.reeling{left:52%;min-width:min(49vw,204px);font-size:clamp(20px,5.6vw,26px);height:clamp(61px,9.5vh,76px);padding:6px 8px}
+ #action.reeling{gap:5px}
+ #action.reeling svg{width:1.6em}
+ #gear{bottom:10%}
+}
+@media(max-width:370px){
+ #album svg{display:none}
+ nav button{padding-inline:5px}
+ #action,#action.reeling{left:54%;font-size:19px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .items button,#kit{width:88px;height:55px;font-size:12px;padding:1px 1px 6px}
+ .items svg{height:30px}
+ #action,#action.reeling{min-width:166px;height:57px;font-size:19px;left:50%}
+}
+#weather{position:absolute;top:max(13px,env(safe-area-inset-top));left:50%;translate:-50% 0;font-size:16px;white-space:nowrap;color:white;background:#073753af;border-radius:40px;padding:7px 14px;pointer-events:none}
+ .landed #weather{display:none}
+ @media(max-width:730px){#weather{left:3%;translate:none;top:75px;font-size:14px;padding:5px 9px}}
+ @media(max-height:490px){#weather{left:47%;top:12px;translate:-50% 0}}
+ .artTile{width:100%;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.54;margin-bottom:4px;background:linear-gradient(#cdf4ff,#81cfe9)}
+ .artTile img{margin:0}
+ .artTile svg,#hear .artwork svg,.artwork svg{width:96%;height:96%}
+ .artwork{display:grid;place-items:center;background:linear-gradient(#d8faff,#87cbea);width:360px;height:min(230px,33vh)}
+ details{font:16px/1.5 sans-serif;margin-top:8px}
+ summary{cursor:pointer;color:#185075}
+ .wait #float{animation:none}
+ .reviewLink{display:inline-block;margin:15px 0 5px;font-size:16px;color:#126452}</style>
+<main id="app">
+<canvas id="world" class="scene"></canvas>
+<svg id="gear" viewBox="0 0 1440 900" preserveAspectRatio="none"></svg>
+<svg id="trail" class="scene" aria-hidden="true"><path id="aim" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14"/></svg>
+<div id="weather"></div><header><nav class="box"><button id="river"></button><button id="sea"></button></nav><div class="tools"><button id="album"></button><button id="sound"></button></div></header>
+<footer><div class="items"><button id="bait"></button><button id="kit"></button></div><button id="action" class="gold" aria-live="polite"></button></footer>
+<div id="distance" class="box"></div>
+<section id="landing">
+<div id="shade"></div><div id="trophy"></div>
+<div id="report" class="box" aria-live="polite"></div><button class="gold" id="again">Continuar</button>
+</section><dialog id="modal"></dialog></main>
+<script>__PACK_script__</script><!--
+Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--></html>
