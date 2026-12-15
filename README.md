@@ -1,6 +1,6 @@
 # Jogo Peixinho João
 
-[Jogar no navegador](https://marioscariot86.github.io/jogo-peixinho-joao/game/)
+[Jogar no navegador](game/index.html)
 
 Escolha Rio ou Mar e deslize o dedo para cima para lançar a linha. Para atingir 40 m, arraste cerca de um quinto da tela ou segure o botão por 1,5 s e solte. Após a fisgada, toque no molinete para recolher. No Rio, procure o dinossauro entre as árvores à direita.
 
