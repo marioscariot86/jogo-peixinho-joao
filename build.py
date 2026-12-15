@@ -28,9 +28,19 @@ def render(page, destination):
     for i, f in enumerate(fish):
         if f['id'] != i:
             raise ValueError('A ordem dos identificadores é permanente.')
-        f['photo'] = uri(f['photo'])
-        if page == 'revisao' or f['done']:
-            bounds[i] = f['art']
+        if page == 'revisao':
+            f['photo'] = uri(f['photo'])
+        else:
+            if not f['done']:
+                raise ValueError(f"Falta aprovar a ilustração de {f['name']}.")
+            # As fotografias e os dados de revisão ficam só na página de comparação.
+            fish[i] = {k: f[k] for k in ('id', 'name', 'zone', 'lure')}
+        key, *box = f['art']
+        width, height, _ = atlas[key]
+        for x, y, w, h in [box, *f.get('extras', [])]:
+            if not (0 <= x < x+w <= width and 0 <= y < y+h <= height):
+                raise ValueError(f"Recorte inválido para {f['name']}.")
+        bounds[i] = [key, box, *f.get('extras', [])]
     sheets = {}
     for key in dict.fromkeys(b[0] for b in bounds.values()):
         w,h,filename = atlas[key]
@@ -41,7 +51,8 @@ def render(page, destination):
                          backgrounds=js([uri('cenas/'+n+'.webp') for n in ('rio','mar','deque','areia')]))
         for key, prefix in [('spoken','captura'),('namesOnly','nome')]:
             variables[key]=js([encode(f'sons/{prefix}-{i:02d}.mp3') for i in range(len(fish))])
-    template = read(SRC / (page+'.html')).replace('__PACK_script__',read(SRC / (page+'.js')))
+    script = read(SRC / 'arte.js') + '\n' + read(SRC / (page+'.js'))
+    template = read(SRC / (page+'.html')).replace('__PACK_script__',script)
     html = re.sub(r'__PACK_(\w+?)__',lambda m:variables[m[1]],template)
     out = ROOT / destination
     out.parent.mkdir(parents=True,exist_ok=True)

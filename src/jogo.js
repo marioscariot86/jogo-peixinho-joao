@@ -394,43 +394,10 @@ modal.showModal();modal.scrollTop=0}
 const species=guide.map(f=>f.name)
 const shark=i=>guide[i].zone===2
 const catches=Array.from({length:3},(_,z)=>Array.from({length:3},(_,l)=>guide.flatMap((f,i)=>f.zone===z&&f.lure===l?[i]:[])))
-function contour(shape){
- const points=shape.split(' ').map(p=>p.split(',').map(Number))
- const side=(i,offset)=>{
-   const p=points[i],q=points[(i+offset+points.length)%points.length]
-   const f=Math.min(.34,4.5/Math.hypot(q[0]-p[0],q[1]-p[1]))
-   return p.map((n,k)=>n+(q[k]-n)*f).join(' ')
- }
- return points.map((p,i)=>(i?'L':'M')+side(i,-1)+'Q'+p.join(' ')+' '+side(i,1)).join('')+'Z'
-}
-const sheets=__PACK_sheets__
-const artBounds=__PACK_artBounds__
-function renderArt(i,id,icon=true){
- const [key,x,y,w,h]=artBounds[i], [width,height,src]=sheets[key]
- const scale=Math.min(149/w,103/h)
- const tag='bounds'+(id||'gallery'+i)
- const piece='<defs><clipPath id="'+tag+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath></defs><image clip-path="url(#'+tag+')" width="'+width+'" height="'+height+'" href="'+src+'"/>'
- const viewport=[x,y,w,h].join(' ')
- if(icon)return '<svg aria-hidden="true" class="specArt" viewBox="'+viewport+'" width="160" style="overflow:hidden">'+piece+'</svg>'
- return '<svg x="'+(148-w*scale)+'" y="'+(52-h*scale/2)+'" width="'+(w*scale)+'" height="'+(h*scale)+'" overflow="hidden" style="overflow:hidden" viewBox="'+viewport+'">'+piece+'</svg>'
-}
-function specimen(i,id,icon=false){
- if(artBounds[i])return renderArt(i,id,icon)
- const f=guide[i],{x,y,w,h}=f
- const upright=f.name==='Peixe-espada'
- const flip=upright?'translate(100 0) rotate(90)':f.left?'translate(160 0) scale(-1 1)':''
- const scale=Math.min(148/w,103/h)
- const body='<defs><clipPath id="'+id+'"><path d="'+contour(f.shape)+'"/></clipPath></defs><g class="living"><g transform="'+flip+'"><image width="160" height="100" preserveAspectRatio="none" href="'+f.photo+'" clip-path="url(#' +id+')"/></g></g>' 
- if(upright){
-   const slender='<g transform="scale(1 .56)">'+body+'</g>'
-   return icon?svg(slender,[100-y-h,x*.56,h,w*.56].join(' '),160):group(148-148*(100-y)/h,52-148*(x+w*.5)*.56/h,148/h,slender)
- }
- return icon?svg(body,[f.left?160-x-w:x,y,w,h].join(' '),160):group(148-scale*(f.left?160-x:x+w),52-scale*(y+h*.5),scale,body)
-}
 function gallery(zone=data.water){
  const count=guide.filter((f,i)=>f.zone===zone&&data.seen[i]).length
  const tabs=['Rio','Mar','Tubarões'].map((label,i)=>'<button aria-pressed="'+(zone===i)+'">'+label+'</button>').join('')
- const cards=guide.map((f,i)=>f.zone!==zone?'':'<button class="entry" data-idx="'+i+'"><span class="artTile">'+(artBounds[i]?renderArt(i):'<img alt="" class="species'+i+'" src="'+f.photo+'">')+'</span><b>'+f.name+'</b><small>'+(data.seen[i]?'✓ '+data.seen[i]+' ×':'Isca · '+baits[f.lure])+'</small></button>').join('')
+ const cards=guide.map((f,i)=>f.zone!==zone?'':'<button class="entry" data-idx="'+i+'"><span class="artTile">'+renderArt(i)+'</span><b>'+f.name+'</b><small>'+(data.seen[i]?'✓ '+data.seen[i]+' ×':'Isca · '+baits[f.lure])+'</small></button>').join('')
  show('Coleção '+Object.keys(data.seen).length+'/'+guide.length,'<div class="tabs">'+tabs+'</div><p>'+count+' de '+guide.filter(f=>f.zone===zone).length+' espécies · '+data.count+' capturas no total</p><div class="cards">'+cards+'</div><a class="reviewLink" href="./revisao/">Revisar imagens</a>')
  modal.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>gallery(i))
  modal.querySelectorAll('.entry').forEach(b=>b.onclick=()=>detail(+b.dataset.idx))
@@ -439,8 +406,8 @@ modal.addEventListener('close',stopVoice)
 function detail(i){
  announce(i,0,true)
  const f=guide[i],oldScroll=modal.scrollTop
- const mainImage=artBounds[i]?'<div class="full artwork">'+renderArt(i)+'</div>':'<img class="full species'+i+'" alt="'+f.name+'" src="'+f.photo+'">'
- show(f.name,mainImage+(artBounds[i]?'<details><summary>Ilustração com IA · Ver foto real</summary><img class="full" alt="'+f.name+'" src="'+f.photo+'"></details>':'')+'<p>Isca · '+baits[f.lure]+' — '+(data.seen[i]||0)+' capturas</p><div class="credits">Foto de '+f.author+' · <a target="_blank" rel="noopener" href="'+f.url+'">Wikimedia Commons</a> · '+(f.licenseUrl?'<a target="_blank" rel="noopener" href="'+f.licenseUrl+'">'+f.license+'</a>':f.license)+'<br>O recorte no jogo segue a licença da foto.</div><button id="back">Voltar à coleção</button>')
+ const mainImage='<div class="full artwork">'+renderArt(i)+'</div>'
+ show(f.name,mainImage+'<p>Isca · '+baits[f.lure]+' — '+(data.seen[i]||0)+' capturas</p><small>Ilustração com IA</small><button id="back">Voltar à coleção</button>')
  if(data.sound){
    const img=modal.querySelector('.full')
    const hear=document.createElement('button')
@@ -579,7 +546,7 @@ function bite(){
  totalTurns=3;progress=0
  extra=lengthCm>=42 && Math.random()<.68 ? 1+Math.floor(Math.random()*3) : 0
  $('app').className='pull';action.disabled=false;reelLabel()
- $('onHook').innerHTML=specimen(hooked,'hookedPhoto')
+ $('onHook').innerHTML=renderArt(hooked,true)
  pullFrame(0,0);play(800,1050)
 }
 function wind(){
@@ -616,7 +583,7 @@ function landFish(){
  $('trophy').style.width=$('shade').style.width='min('+(38+data.hook*10+power*25)+'vw,'+(26+data.hook*7+power*15)+'vh)'
  $('shade').style.top='calc(54% + min('+(38+data.hook*10+power*25)*.285+'vw,'+(26+data.hook*7+power*15)*.285+'vh))'
  $('report').innerHTML='<strong>'+species[i]+'</strong><span>'+lengthCm+' cm · '+(data.seen[i]===1?'Nova espécie na coleção!':'Na coleção ×'+data.seen[i])+'</span>'
- $('trophy').innerHTML=specimen(i,'catchPhoto',true)
+ $('trophy').innerHTML=renderArt(i)
  const to=$('trophy').getBoundingClientRect()
  const a=from.left+from.width/2-to.left-to.width/2,b=from.top+from.height/2-to.top-to.height/2
  $('trophy').animate([{transform:'translate('+a+'px,'+b+'px) rotate(-64deg) scale(.55)'},{transform:'translateY(-22vh) rotate(16deg) scale(.85)'},{transform:'rotate(-6deg)'}],{duration:600,easing:'ease-in-out'})
