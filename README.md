@@ -1,10 +1,12 @@
 # Jogo Peixinho João
 
-[Jogar no navegador](game/index.html) · [Ver as 67 ilustrações da coleção](documentacao/Colecao-Joao.pdf)
+[Jogar no navegador](https://jogo-peixinho-joao.builtprimrose4.chatgpt.site) · [Ver as 67 ilustrações da coleção](documentacao/Colecao-Joao.pdf)
 
 Escolha Rio ou Mar e deslize o dedo para cima para lançar a linha. Para atingir 40 m, arraste cerca de um quinto da tela ou segure o botão por 1,5 s e solte. Após a fisgada, toque no molinete para recolher. No Rio, procure o dinossauro entre as árvores à direita.
 
-O [prompt consolidado](PROMPT.md) registra como o jogo deve funcionar. A pasta contém uma versão jogável e os arquivos editáveis. Para jogar sem internet, abra game/index.html num navegador com JavaScript habilitado. Para navegar entre jogo e revisão com os mesmos caminhos da versão online, use o servidor local.
+O [prompt consolidado](PROMPT.md) registra como o jogo deve funcionar. Para jogar sem internet, baixe [game/index.html](game/index.html) e abra o arquivo num navegador com JavaScript habilitado. Para navegar entre jogo e revisão com os mesmos caminhos da versão online, use o servidor local.
+
+O link de jogo é hospedado no Sites. Para manter esse endereço nas próximas versões, publique o conteúdo de `game/` no mesmo projeto do Sites após testar a atualização. O envio ao GitHub por si só não atualiza o jogo online.
 
 ## Executar no computador
 
