@@ -2,7 +2,7 @@
 
 As fotos originais vieram da Wikimedia Commons. Cada entrada liga à ficha de autoria e licença. As fotos foram preparadas para a tela com conversão de formato, redimensionamento e recorte visual por máscara. As adaptações fotográficas seguem as respectivas licenças, inclusive as condições de compartilhamento pela mesma licença quando aplicáveis.
 
-Os cenários, a imagem do molinete e as pranchas de ilustrações foram gerados com IA para este projeto. As ilustrações são recreativas. Para identificação, consulte os registros científicos. Os nomes populares não identificam sempre uma espécie única.
+Os cenários (incluindo as duas margens panorâmicas, a proa e o jacaré do modo Barco), a imagem do molinete e as pranchas de ilustrações foram gerados com IA para este projeto. As ilustrações são recreativas. Para identificação, consulte os registros científicos. Os nomes populares não identificam sempre uma espécie única.
 
 As falas em português do Brasil foram sintetizadas com Piper e a voz [Faber medium](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium). A fonte Baloo 2 está sob a [SIL Open Font License](LICENCA-FONTE.txt).
 

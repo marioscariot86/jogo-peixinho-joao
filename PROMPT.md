@@ -7,8 +7,10 @@ Crie e mantenha um jogo de pesca infantil em português do Brasil. Ele deve func
 - Faça um dinossauro de pescoço longo aparecer entre as árvores ao entrar no Rio e reaparecer durante a partida. Preserve a força máxima do gesto até soltar, com alcance de 40 m no rio e no mar.
 
 - Mostre uma visão em primeira pessoa da margem de um rio tropical ou da areia de uma praia brasileira. No rio, anime a correnteza. No mar, faça a espuma das ondas avançar e recuar na areia.
-- No topo, coloque Rio e Mar, Coleção e o controle de som. Deixe Isca e Equipamento empilhados na lateral inferior esquerda, e o botão de lançamento próximo à borda inferior. Mantenha a água visível, sem logotipo e sem contador de tubarões na tela de pesca.
+- No topo, coloque Rio, Mar e Barco, Coleção e o controle de som. Deixe Isca e Equipamento empilhados na lateral inferior esquerda, e o botão de lançamento próximo à borda inferior. Mantenha a água visível, sem logotipo e sem contador de tubarões na tela de pesca.
 - Mostre pequenos cardumes nadando e aves voando. De vez em quando, passe uma anaconda no rio ou um tubarão no mar. Alterne suavemente entre sol, calor, céu nublado, chuva e frio. A temperatura é fictícia. Preserve a visibilidade da linha e da boia.
+
+- Na opção Barco, navegue continuamente ao longo da margem amazônica. Mostre ocas indígenas, uma canoa, floresta, cachoeira, sumaúma, ipês, jacarés e vitórias-régias. Anime as marolas da proa, o balanço da embarcação e o deslocamento da boia em relação ao barco durante os cinco segundos de espera. Use as iscas e os peixes do rio, preserve o tubarão a cada terceira captura e mostre a captura no piso de madeira. Mantenha o progresso e a coleção ao trocar de cenário.
 
 ## Preparação
 

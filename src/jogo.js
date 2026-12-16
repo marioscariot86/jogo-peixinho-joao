@@ -94,7 +94,7 @@ function wildlife(w,h,t,sea){
   swimmer(x,y,L*(.78+.28*wave(i*8)),s,t*6+i,false,sea?'#034963':'#0b382b')
  }
  const event=(t+35)%54
- if(event<13){
+ if(event<13&&!data.boat){
   const a=event/13, size=unit*(sea?.37:.52)
   const x=sea?-size+a*(w+2*size):w+size*.18-a*(w+1.3*size)
   const y=h*((sea?.508:.451)+.025*wave(t*.49))
@@ -134,13 +134,13 @@ function weather(w,h,t){
  const sx=w*.63,sy=h*(data.water?.205:.115)
  const glow=ctx.createRadialGradient(sx,sy,0,sx,sy,R*5)
  glow.addColorStop(0,'#fffffb');glow.addColorStop(.16,'#fff6b4');glow.addColorStop(.21,'#ffea9999');glow.addColorStop(1,'#fff9b300')
- wash(glow,(1-cover)*(heat<0?.3:1))
+ if(!data.boat)wash(glow,(1-cover)*(heat<0?.3:1))
  if(cover>.01){
   const clouds=ctx.createLinearGradient(0,0,0,h*.42)
   clouds.addColorStop(0,'#4a5d71');clouds.addColorStop(.68,'#a7b6c9df');clouds.addColorStop(1,'#dde3ed00')
-  wash(clouds,cover)
+  wash(clouds,cover*(data.boat?.68:1))
   for(let j=0;j<11;j++){
-   const x=w*(fract(j*.618+t*.013)*1.8-.4),y=h*(.04+.12*fract(j*.311))
+   const x=w*(fract(j*.618+t*.013)*1.8-.4),y=h*(.04+.12*fract(j*.311))*(data.boat?.52:1)
    const r=w*.24
    const mist=ctx.createRadialGradient(x,y,0,x,y,r)
    mist.addColorStop(0,j%2?'#e9f3ff99':'#3447579c');mist.addColorStop(1,'#7d899900')
@@ -209,9 +209,11 @@ function dinosaur(w,h){
  ctx.restore()
 }
 
-function surroundings(now,w,h,sea){
+function advanceNature(now){
  if(!still)habitatTime+=Math.max(0,Math.min(.1,(now-lastNature)/1000))
  lastNature=now
+}
+function surroundings(w,h,sea){
  if(!sea)dinosaur(w,h)
  wildlife(w,h,habitatTime,sea)
  weather(w,h,habitatTime)
@@ -222,6 +224,8 @@ function renderWater(now){
  if(document.hidden||modal.open||now-lastFrame<40)return
  lastFrame=now
  const sea=data.water,feet=$('app').classList.contains('landed')
+ if(!feet||data.boat)advanceNature(now)
+ if(data.boat)return boatFrame(world.width,world.height,feet)
  const img=views[sea+(feet?2:0)]
  if(!img.naturalWidth)return
  const w=world.width,h=world.height,sw=img.naturalWidth,sh=img.naturalHeight
@@ -242,7 +246,7 @@ function renderWater(now){
   const a=mask*(feet ? .42:1)
   ctx.drawImage(img,offset+width*(.016*mask+dx*a),sh*(y/h-dy*a),width*(1-.032*mask),sh*step/h,0,y,w,step)
  }
- if(!feet)surroundings(now,w,h,sea)
+ if(!feet)surroundings(w,h,sea)
 }
 frame=requestAnimationFrame(renderWater)
 // Um único molinete, com acabamento e escala definidos pelo jogador.
@@ -328,6 +332,7 @@ return b}
 const fishIcon=i=>svg(fish(i),'0 -3 156 106',80)
 $('river').innerHTML=svg(path('M1 54L23 9L37 28L55 3L79 56Z','#58bd50',ink,5)+path('M2 52Q21 45 40 53T78 53V68H2Z','#51d7ff',ink,4))+'Rio'
 $('sea').innerHTML=svg(path('M3 60Q20 59 29 28Q43-11 77 21Q49 16 57 41Q61 53 78 53Q66 73 3 60Z','#34c8fd',ink,5)+path('M32 32Q45 1 72 19Q55 17 50 29L46 23L40 33','#fff'))+'Mar'
+$('boat').innerHTML=svg(path('M20 36L27 15H53L61 36Z','#ffe363',ink,5)+path('M40 15V5L52 8L40 11','#ff6540',ink,4)+path('M3 30L40 37L77 30L64 54H17Z','#ff7947',ink,5)+path('M3 55Q12 48 21 55T40 55T59 55T77 55V64H3Z','#42cafa',ink,5))+'Barco'
 $('album').innerHTML=svg(rect(9,5,63,62,ink,8)+rect(14,10,53,52,'#ff9951',5)+rect(22,11,5,51,'#cf5526')+group(30,23,.23,fish(0))+rect(16,56,50,6,'white',3))+'Coleção'
 const colors=['#ff5937','#ffc02c','#43c878','#209bff','#ab70ed','#ff78bb','#ffffff','#263447'],names=['Vermelho','Amarelo','Verde','Azul','Roxo','Rosa','Branco','Preto'],baits=['Minhoca','Milho','Peixinho']
 function lure(i){
@@ -337,7 +342,7 @@ let d='M11 47Q24 65 34 44T53 29Q66 34 66 13'
 return svg(path(d,'none',ink,21)+path(d,'none','#ff7182',14)+oval(65,13,11,11,'#ff8798',ink,4)+oval(61,11,2,3,ink)+oval(69,11,2,3,ink)+path('M63 17Q65 19 68 17','none',ink,2))}
 const rodIcon=svg(path('M23 53Q28 7 70 9L70 42','none',ink,5)+path('M12 61Q28 7 70 9','none',ink,11)+path('M12 61Q28 7 70 9','none','var(--rod)',5)+path('M10 63L22 43','none',ink,14)+path('M10 63L22 43','none','#ed964b',7)+oval(30,49,11,11,'var(--reel)',ink,4)+oval(70,44,6,8,'#ff5d40',ink,3))
 const reelIcon=svg(group(39,34,1,rect(-18,-30,35,30,ink,4)+rect(-13,-26,25,18,'var(--reel)')+oval(0,10,22,21,'var(--reel)',ink,5)+oval(0,10,12,12,'#fff8',ink,4)+path('M0 10H-26','none',ink,6)+oval(-27,10,6,8,'#80c7f5',ink,4),37))
-let data={count:0,seen:{},water:0,rod:0,reel:1,bait:0,sound:true,rounds:{},last:{},rodSize:1,reelSize:1,line:6,hook:1}
+let data={count:0,seen:{},water:0,boat:false,rod:0,reel:1,bait:0,sound:true,rounds:{},last:{},rodSize:1,reelSize:1,line:6,hook:1}
 try{Object.assign(data,JSON.parse(localStorage.pesca1))}catch{}
 function save(){try{localStorage.pesca1=JSON.stringify(data)}catch{}}
 let audio
@@ -381,11 +386,19 @@ o.frequency.value=n;o.connect(g);g.connect(audio.destination);g.gain.setValueAtT
 function update(){
 for(let id of ['rod','reel','line'])$('app').style.setProperty('--'+id,colors[data[id]])
 $('bait').innerHTML=lure(data.bait)+'Isca';$('kit').innerHTML='<div>'+rodIcon+reelIcon+hookIcon(data.hook)+'</div>Equipamento'
-$('river').setAttribute('aria-pressed',!data.water);$('sea').setAttribute('aria-pressed',!!data.water)
+$('app').dataset.boat=String(data.boat)
+$('river').setAttribute('aria-pressed',!data.water&&!data.boat)
+$('sea').setAttribute('aria-pressed',!!data.water)
+$('boat').setAttribute('aria-pressed',data.boat)
 $('sound').innerHTML=svg(path('M6 24H21L42 7V63L21 46H6Z','#27bcfa',ink,5)+path(data.sound?'M53 22Q66 34 53 47M63 12Q86 34 63 57':'M53 24L74 46M53 46L74 24','none',ink,6))
 $('sound').ariaLabel=data.sound?'Desligar som':'Ligar som';save()}
 $('sound').onclick=()=>{data.sound=!data.sound;if(!data.sound)stopVoice();update();play(720)}
-;['river','sea'].forEach((id,i)=>$(id).onclick=()=>{data.water=i;riverStart=habitatTime;scene(i);update();play(440,660)})
+;['river','sea','boat'].forEach(id=>$(id).onclick=()=>{
+ data.water=id==='sea'?1:0
+ data.boat=id==='boat'
+ riverStart=habitatTime
+ scene(data.water);update();play(440,660)
+})
 const modal=$('modal')
 function show(title,html){
 modal.innerHTML='<button class="close" aria-label="Fechar">×</button><h2>'+title+'</h2>'+html
@@ -581,7 +594,7 @@ function landFish(){
  data.count++;data.seen[i]=(data.seen[i]||0)+1;update()
  $('app').className='landed'
  $('trophy').style.width=$('shade').style.width='min('+(38+data.hook*10+power*25)+'vw,'+(26+data.hook*7+power*15)+'vh)'
- $('shade').style.top='calc(54% + min('+(38+data.hook*10+power*25)*.285+'vw,'+(26+data.hook*7+power*15)*.285+'vh))'
+ $('shade').style.top='calc('+(data.boat?57:54)+'% + min('+(38+data.hook*10+power*25)*.285+'vw,'+(26+data.hook*7+power*15)*.285+'vh))'
  $('report').innerHTML='<strong>'+species[i]+'</strong><span>'+lengthCm+' cm · '+(data.seen[i]===1?'Nova espécie na coleção!':'Na coleção ×'+data.seen[i])+'</span>'
  $('trophy').innerHTML=renderArt(i)
  const to=$('trophy').getBoundingClientRect()
@@ -668,8 +681,9 @@ function waterYAt(depth){
  return (innerHeight*(depth-1)+parseFloat(style.bottom)+height)*900/height
 }
 function targetY(){
- const far=data.water ? .405 : .343
- return waterYAt(far+(.683-far)*Math.pow(1-power,1.35))
+ const far=data.boat ? .443 : data.water ? .405 : .343
+ const near=data.boat ? .635 : .683
+ return waterYAt(far+(near-far)*Math.pow(1-power,1.35))
 }
 function floatSize(){return 1-.45*power}
 function floatTransform(x,y,scale,anchor){
@@ -738,6 +752,8 @@ const origin=castX
 const dir=Math.abs(origin-701)>65?Math.sign(701-origin):Math.random()<.5?-1:1
 const strength=(data.count%3===2?1.22:.94)+data.hook*.065
 const distance=(still?22:96)*strength*dir
+// A boia fica para trás com o avanço do casco, além dos puxões do peixe.
+const drift=data.boat&&!still?82+38*(1-power):0
 const start=performance.now()
 let last=0,seconds=0
 function tick(now){
@@ -752,10 +768,10 @@ function tick(now){
  const jerk=.48*pulse(.06,.25)+.69*pulse(.26,.44)+pulse(.47,.69)+.6*pulse(.68,.81)+pulse(.82,.97)
  const load=ramp(.76,1)
  const size=floatSize()
- castX=origin+run*distance
+ castX=origin+run*distance-p*drift
  const waterY=castY+size*9*Math.sin(5*Math.PI*p)*Math.sin(Math.PI*p)
  const depth=jerk*size*(still?3:22)
- const dx=-60*load-19*jerk+dir*jerk*13,dy=112*load+55*jerk
+ const dx=-60*load-19*jerk+dir*jerk*13-drift*.14*p*(1-load),dy=112*load+55*jerk
  const [tx,ty]=rodEnd(823+dx,287+dy)
  rodCurve(dx,dy)
  const offset=(dir*jerk)*14

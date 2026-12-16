@@ -48,10 +48,11 @@ def render(page, destination):
     variables = dict(guide=js(fish),sheets=js(sheets),artBounds=js(bounds))
     if page == 'jogo':
         variables.update(font=uri('Baloo2.woff2'),reelSrc=js(uri('cenas/molinete.webp')),
-                         backgrounds=js([uri('cenas/'+n+'.webp') for n in ('rio','mar','deque','areia')]))
+                         backgrounds=js([uri('cenas/'+n+'.webp') for n in ('rio','mar','deque','areia','ocas','floresta','proa','jacare')]))
         for key, prefix in [('spoken','captura'),('namesOnly','nome')]:
             variables[key]=js([encode(f'sons/{prefix}-{i:02d}.mp3') for i in range(len(fish))])
-    script = read(SRC / 'arte.js') + '\n' + read(SRC / (page+'.js'))
+    scripts = ['arte', 'barco', 'jogo'] if page == 'jogo' else ['arte', 'revisao']
+    script = '\n'.join(read(SRC / (name+'.js')) for name in scripts)
     template = read(SRC / (page+'.html')).replace('__PACK_script__',script)
     html = re.sub(r'__PACK_(\w+?)__',lambda m:variables[m[1]],template)
     out = ROOT / destination
